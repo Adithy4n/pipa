@@ -191,6 +191,7 @@ BOARD_USES_QCOM_FBE_DECRYPTION := true
 TARGET_RECOVERY_DEVICE_MODULES += android.hardware.security.keymint-V1-ndk
 RECOVERY_LIBRARY_SOURCE_FILES += $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.keymint-V1-ndk.so
 BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/system/lib64; ln -sf android.hardware.security.keymint-V1-ndk.so $(TARGET_RECOVERY_ROOT_OUT)/system/lib64/android.hardware.security.keymint-V1-ndk_platform.so; ln -sf android.hardware.security.secureclock-V1-ndk.so $(TARGET_RECOVERY_ROOT_OUT)/system/lib64/android.hardware.security.secureclock-V1-ndk_platform.so; ln -sf android.hardware.security.sharedsecret-V1-ndk.so $(TARGET_RECOVERY_ROOT_OUT)/system/lib64/android.hardware.security.sharedsecret-V1-ndk_platform.so;
+BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(TARGET_RECOVERY_ROOT_OUT)/system/etc/ld.config.txt $(TARGET_RECOVERY_ROOT_OUT)/linkerconfig/ld.config.txt;
 
 # Use vendor_boot as recovery?
 ifeq ($(FOX_VENDOR_BOOT_RECOVERY),1)
