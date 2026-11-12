@@ -145,11 +145,6 @@ endif
 PRODUCT_PROPERTY_OVERRIDES += \
 	ro.virtual_ab.skip_verify_source_hash=true
 
-# omapi
-TW_INCLUDE_OMAPI := true
-#
-
-
 # Health
 PRODUCT_PACKAGES += \
     android.hardware.health-service.qti \
