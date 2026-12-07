@@ -18,78 +18,40 @@
 # 	Please maintain this if you use this script or any part of it
 #
 
-#set -o xtrace
-FDEVICE="pipa"
-THIS_DEVICE=${BASH_ARGV[2]}
 
-fox_get_target_device() {
-  if echo "$BASH_SOURCE" | grep -q "/$FDEVICE/"; then
-      FOX_BUILD_DEVICE="$FDEVICE";
-  elif set | grep BASH_ARGV | grep -w \"$FDEVICE\"; then
-      FOX_BUILD_DEVICE="$FDEVICE";
-  elif echo "${BASH_SOURCE[0]}" | grep -q "/$FDEVICE/"; then
-      FOX_BUILD_DEVICE="$FDEVICE";
-  elif echo "$0" | grep -q "$FDEVICE"; then
-      FOX_BUILD_DEVICE="$FDEVICE";
-  fi
-}
-
-if [ "$THIS_DEVICE" = "pipa" -o "$THIS_DEVICE" = "munch" ]; then
-	FDEVICE="$THIS_DEVICE"
-	[ -z "$FOX_BUILD_DEVICE" ] && FOX_BUILD_DEVICE="$THIS_DEVICE"
+# This file is sourced by envsetup, so it needs bash
+if [ -z "$BASH_VERSION" ]; then
+    echo "ERROR! This script requires bash. Run '/bin/bash' and build again."
+    return 1 2>/dev/null || exit 1
 fi
 
-if [ -z "$1" -a -z "$FOX_BUILD_DEVICE" -a -z "$FDEVICE" ]; then
-   fox_get_target_device
+export AERA_BUILD_DEVICE="pipa"
+export AERA_VANILLA_BUILD=1
+export AERA_VIRTUAL_AB_DEVICE=1
+export AERA_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
+export AERA_RECOVERY_VENDOR_PARTITION="/dev/block/mapper/vendor"
+
+# binaries
+export AERA_USE_BASH_SHELL=1
+export AERA_ASH_IS_BASH=1
+export AERA_USE_TAR_BINARY=1
+export AERA_USE_XZ_UTILS=1
+export AERA_USE_LZ4_BINARY=1
+export AERA_USE_ZSTD_BINARY=1
+export AERA_USE_DATE_BINARY=1
+export AERA_USE_FSCK_EROFS_BINARY=1
+export AERA_USE_BUSYBOX_BINARY=1
+export AERA_USE_PATCHELF_BINARY=1
+export AERA_DELETE_AROMAFM=1
+
+# instruct magiskboot v24+ to always patch the vbmeta header when patching the recovery/boot image; do *not* remove!
+export AERA_PATCH_VBMETA_FLAG="1"
+
+# use the latest magiskboot binary
+export AERA_USE_UPDATED_MAGISKBOOT=1
+
+# vendor_boot-as-recovery
+if [ "$AERA_VENDOR_BOOT_RECOVERY" = "1" ]; then
+    export AERA_VARIANT="vBaR"
+    export AERA_INSTALLER_VENDOR_BOOT_RAMDISK_INSTALL=1
 fi
-
-if [ "$1" = "$FDEVICE" -o "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
-
-	if [ -z "$THIS_DEVICE" ]; then
-		echo "ERROR! This script requires bash. Run '/bin/bash' and build again."
-		exit 1
-	fi
-
-        export FOX_VANILLA_BUILD=1
-    	export FOX_ENABLE_APP_MANAGER=1
-	export FOX_VIRTUAL_AB_DEVICE=1
-	export FOX_RECOVERY_SYSTEM_PARTITION="/dev/block/mapper/system"
-	export FOX_RECOVERY_VENDOR_PARTITION="/dev/block/mapper/vendor"
-	export FOX_USE_BASH_SHELL=1
-	export FOX_ASH_IS_BASH=1
-	export FOX_USE_TAR_BINARY=1
-	export FOX_USE_XZ_UTILS=1
-	export FOX_USE_LZ4_BINARY=1
-	export FOX_USE_ZSTD_BINARY=1
-	export FOX_USE_DATE_BINARY=1
-    	export FOX_DELETE_AROMAFM=1
-
-	export FOX_USE_FSCK_EROFS_BINARY=1
-	export FOX_USE_BUSYBOX_BINARY=1
-
-	# instruct magiskboot v24+ to always patch the vbmeta header when patching the recovery/boot image; do *not* remove!
-        export FOX_PATCH_VBMETA_FLAG="1"
-
-	# use the latest magiskboot binary
-	export FOX_USE_UPDATED_MAGISKBOOT=1
-
-	export FOX_SETTINGS_ROOT_DIRECTORY=/data/recovery
-	export FOX_MISCELLANEOUS_ROOT_DIRECTORY=/sdcard
-
-	# vendor_boot-as-recovery
-	if [ "$FOX_VENDOR_BOOT_RECOVERY" = "1" ]; then
-		export FOX_VARIANT="vBaR"
-		export FOX_INSTALLER_VENDOR_BOOT_RAMDISK_INSTALL=1
-	fi
-
-	# patchelf
-	export FOX_USE_PATCHELF_BINARY=1
-
-	# magisk to ramdisk
-	export FOX_MOVE_MAGISK_INSTALLER_TO_RAMDISK=1
-else
-	if [ -z "$FOX_BUILD_DEVICE" -a -z "$BASH_SOURCE" ]; then
-		echo "I: This script requires bash. Not processing the $FDEVICE $(basename $0)"
-	fi
-fi
-#

@@ -13,8 +13,8 @@ DEVICE_PATH := device/xiaomi/$(PRODUCT_RELEASE_NAME)
 # Inherit from pipa device
 $(call inherit-product, $(DEVICE_PATH)/device.mk)
 
-# Inherit any OrangeFox-specific settings
-$(call inherit-product-if-exists, $(DEVICE_PATH)/fox_mikona.mk)
+# Inherit any AERA-specific settings
+$(call inherit-product-if-exists, $(DEVICE_PATH)/aera_pipa.mk)
 
 # Inherit some common twrp stuff
 $(call inherit-product, vendor/twrp/config/common.mk)
