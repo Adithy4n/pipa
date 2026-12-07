@@ -28,7 +28,7 @@ PRODUCT_SHIPPING_API_LEVEL := 30
 PRODUCT_TARGET_VNDK_VERSION := 31
 
 # frame rate
-TW_FRAMERATE := 120
+AERA_FRAMERATE := 120
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
@@ -109,7 +109,7 @@ PRODUCT_EXTRA_RECOVERY_KEYS += \
     vendor/recovery/security/miui
 
 # vendor_boot
-ifeq ($(FOX_VENDOR_BOOT_RECOVERY),1)
+ifeq ($(AERA_VENDOR_BOOT_RECOVERY),1)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch_with_vendor_ramdisk.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/generic_ramdisk.mk)
 

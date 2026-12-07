@@ -63,7 +63,7 @@ VENDOR_CMDLINE += msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbc
 VENDOR_CMDLINE += androidboot.init_fatal_reboot_target=recovery
 
 # header & cmdline
-ifeq ($(FOX_VENDOR_BOOT_RECOVERY),1)
+ifeq ($(AERA_VENDOR_BOOT_RECOVERY),1)
   BOARD_BOOT_HEADER_VERSION := 4
   BOARD_MKBOOTIMG_ARGS += --vendor_cmdline "$(VENDOR_CMDLINE)"
 else
@@ -83,7 +83,7 @@ BOARD_MKBOOTIMG_ARGS += --pagesize $(BOARD_KERNEL_PAGESIZE) --board ""
 KERNEL_PATH := $(DEVICE_PATH)/prebuilt
 
 # whether to do an inline build of the kernel sources [broken for vendor_boot targets]
-ifeq ($(FOX_BUILD_FULL_KERNEL_SOURCES),1)
+ifeq ($(AERA_BUILD_FULL_KERNEL_SOURCES),1)
     TARGET_KERNEL_SOURCE := kernel/xiaomi/$(PRODUCT_RELEASE_NAME)
     TARGET_KERNEL_CONFIG := vendor/$(PRODUCT_RELEASE_NAME)-fox_defconfig
     TARGET_KERNEL_CLANG_COMPILE := true
@@ -151,26 +151,26 @@ BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 BUILD_BROKEN_MISSING_REQUIRED_MODULES := true # may not really be needed
 
 # Configuration
-TW_THEME := portrait_hdpi
+AERA_THEME := portrait_hdpi
 RECOVERY_SDCARD_ON_DATA := true
 BOARD_HAS_NO_REAL_SDCARD := true
 TARGET_RECOVERY_QCOM_RTC_FIX := true
-TW_DEFAULT_BRIGHTNESS := 750
-TW_MAX_BRIGHTNESS := 2047
-TW_EXCLUDE_DEFAULT_USB_INIT := true
-TW_EXTRA_LANGUAGES := true
-TW_DEFAULT_LANGUAGE := en
-TW_NO_SCREEN_BLANK := true
+AERA_DEFAULT_BRIGHTNESS := 750
+AERA_MAX_BRIGHTNESS := 2047
+AERA_EXCLUDE_DEFAULT_USB_INIT := true
+AERA_EXTRA_LANGUAGES := true
+AERA_DEFAULT_LANGUAGE := en
+AERA_NO_SCREEN_BLANK := true
 TARGET_USES_MKE2FS := true
-TW_INPUT_BLACKLIST := "hbtp_vm"
-TW_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
-TW_USE_TOOLBOX := true
-TW_INCLUDE_NTFS_3G := true
-TW_INCLUDE_REPACKTOOLS := true
-TW_INCLUDE_RESETPROP := true
-TWRP_INCLUDE_LOGCAT := true
+AERA_INPUT_BLACKLIST := "hbtp_vm"
+AERA_BRIGHTNESS_PATH := "/sys/class/backlight/panel0-backlight/brightness"
+AERA_USE_TOOLBOX := true
+AERA_INCLUDE_NTFS_3G := true
+AERA_INCLUDE_REPACKTOOLS := true
+AERA_INCLUDE_RESETPROP := true
+AERA_INCLUDE_LOGCAT := true
 TARGET_USES_LOGD := true
-TW_EXCLUDE_APEX := true
+AERA_EXCLUDE_APEX := true
 
 TARGET_RECOVERY_DEVICE_MODULES += debuggerd
 RECOVERY_BINARY_SOURCE_FILES += $(TARGET_OUT_EXECUTABLES)/debuggerd
@@ -180,12 +180,12 @@ TARGET_RECOVERY_DEVICE_MODULES += tombstoned
 RECOVERY_BINARY_SOURCE_FILES += $(TARGET_OUT_EXECUTABLES)/tombstoned
 
 # Python
-TW_INCLUDE_PYTHON := true
+AERA_INCLUDE_PYTHON := true
 
 # Crypto
-TW_INCLUDE_CRYPTO := true
-TW_INCLUDE_CRYPTO_FBE := true
-TW_INCLUDE_FBE_METADATA_DECRYPT := true
+AERA_INCLUDE_CRYPTO := true
+AERA_INCLUDE_CRYPTO_FBE := true
+AERA_INCLUDE_FBE_METADATA_DECRYPT := true
 BOARD_USES_QCOM_FBE_DECRYPTION := true
 TARGET_RECOVERY_DEVICE_MODULES += android.hardware.security.keymint-V1-ndk
 RECOVERY_LIBRARY_SOURCE_FILES += $(TARGET_OUT_SHARED_LIBRARIES)/android.hardware.security.keymint-V1-ndk.so
@@ -193,7 +193,7 @@ BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/system/lib6
 BOARD_RECOVERY_IMAGE_PREPARE += cp -f $(TARGET_RECOVERY_ROOT_OUT)/system/etc/ld.config.txt $(TARGET_RECOVERY_ROOT_OUT)/linkerconfig/ld.config.txt;
 
 # Use vendor_boot as recovery?
-ifeq ($(FOX_VENDOR_BOOT_RECOVERY),1)
+ifeq ($(AERA_VENDOR_BOOT_RECOVERY),1)
   BOARD_USES_RECOVERY_AS_BOOT :=
   BOARD_EXCLUDE_KERNEL_FROM_RECOVERY_IMAGE :=
   BOARD_MOVE_RECOVERY_RESOURCES_TO_VENDOR_BOOT := true
@@ -212,6 +212,6 @@ ifeq ($(FOX_VENDOR_BOOT_RECOVERY),1)
 
   # pipa vendor_boot ROMs still only have a v3 header
   # disable the reflash menu, until all vendor_boot ROMs have a v4 header - else it won't work
-  OF_NO_REFLASH_CURRENT_ORANGEFOX := 1
+  AERA_NO_REFLASH_CURRENT_ORANGEFOX := 1
 endif
 #
