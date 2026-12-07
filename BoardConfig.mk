@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
-DEVICE_PATH := device/xiaomi/alioth
+DEVICE_PATH := device/xiaomi/pipa
 
 # Architecture
 TARGET_ARCH := arm64
@@ -29,7 +29,7 @@ TARGET_IS_64_BIT := true
 BOARD_VENDOR := xiaomi
 
 # Assert
-TARGET_OTA_ASSERT_DEVICE := alioth,aliothin
+TARGET_OTA_ASSERT_DEVICE := pipa
 
 # Platform
 PRODUCT_PLATFORM := kona
@@ -171,7 +171,6 @@ TW_INCLUDE_RESETPROP := true
 TWRP_INCLUDE_LOGCAT := true
 TARGET_USES_LOGD := true
 TW_EXCLUDE_APEX := true
-TW_SUPPORT_INPUT_AIDL_HAPTICS := true
 
 TARGET_RECOVERY_DEVICE_MODULES += debuggerd
 RECOVERY_BINARY_SOURCE_FILES += $(TARGET_OUT_EXECUTABLES)/debuggerd
@@ -211,7 +210,7 @@ ifeq ($(FOX_VENDOR_BOOT_RECOVERY),1)
       BOARD_INCLUDE_RECOVERY_RAMDISK_IN_VENDOR_BOOT := true
   endif
 
-  # alioth vendor_boot ROMs still only have a v3 header
+  # pipa vendor_boot ROMs still only have a v3 header
   # disable the reflash menu, until all vendor_boot ROMs have a v4 header - else it won't work
   OF_NO_REFLASH_CURRENT_ORANGEFOX := 1
 endif
