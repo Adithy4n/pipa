@@ -1,0 +1,15 @@
+#!/system/bin/sh
+# Expose ramdisk GPU libs to recovery and set GPU node permissions
+export PATH=/system/bin
+
+# link into /system/lib64 without replacing libs built by recovery
+for lib in /vendor/lib64/*.so; do
+    dest="/system/lib64/${lib##*/}"
+    [ -e "$dest" ] || ln -s "$lib" "$dest"
+done
+
+for node in /dev/kgsl-3d0 /dev/dri/card0 /dev/dri/renderD128; do
+    [ -e "$node" ] && chmod 0666 "$node"
+done
+[ -e /dev/kgsl-3d0 ] && chown system:graphics /dev/kgsl-3d0
+exit 0
