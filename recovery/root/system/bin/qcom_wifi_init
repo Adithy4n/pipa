@@ -1,0 +1,104 @@
+#!/system/bin/sh
+# Copyright (C) 2026 AERA Recovery Project contributors
+# SPDX-License-Identifier: Apache-2.0
+# Initializes WiFi driver and firmware (pipa port)
+
+export PATH=/system/bin:/sbin:/vendor/bin
+export LD_LIBRARY_PATH=/system/lib64:/vendor/lib64
+
+log() { echo "qcom_wifi_init: $*" > /dev/kmsg 2>/dev/null; }
+
+# if wlan0 is already up and active, we are good to go
+if [ -d /sys/class/net/wlan0 ]; then
+    /sbin/busybox ip link set wlan0 up 2>/dev/null
+    exit 0
+fi
+
+# --- modem firmware partition -------------------------------------------
+# 'on fs' mounts it into the ramdisk /vendor, but the real vendor partition
+# may have been mounted over /vendor since then (decrypt/vendor mount), which
+# hides that mount. Re-mount if the image dir isn't visible.
+if [ ! -d /vendor/firmware_mnt/image ]; then
+    slot=$(getprop ro.boot.slot_suffix)
+    mkdir -p /vendor/firmware_mnt 2>/dev/null
+    mount -t vfat -o ro,nosuid,nodev,shortname=lower,uid=1000,gid=1000,dmask=0000,fmask=0111 \
+        /dev/block/bootdevice/by-name/modem$slot /vendor/firmware_mnt 2>/dev/null
+fi
+
+# wait for vendor firmware mount to become available (up to 10 seconds)
+i=0
+while [ ! -d /vendor/firmware_mnt/image ] && [ $i -lt 100 ]; do
+    sleep 0.1
+    i=$((i+1))
+done
+if [ ! -d /vendor/firmware_mnt/image ]; then
+    log "modem firmware not mounted"
+    exit 1
+fi
+
+# restart related daemons if pd_mapper is already running
+if [ "$(getprop init.svc.vendor.pd_mapper)" = "running" ]; then
+    for s in rmt_storage tftp_server cnss-daemon per_proxy per_mgr pd_mapper; do
+        stop vendor.$s
+    done
+    sleep 0.2
+fi
+
+# temporary directories for wifi control and calibration files
+mkdir -p /tmp/vendor/wifi/sockets
+chmod 0777 /tmp/vendor /tmp/vendor/wifi /tmp/vendor/wifi/sockets
+rm -f /tmp/vendor/wifi/sockets/cnss_user_server /tmp/vendor/wifi/sockets/cnss_user_client
+
+# fire up storage/IPC daemons
+start vendor.qrtr-ns;      sleep 0.05
+start vendor.pd_mapper;    sleep 0.1
+start vendor.rmt_storage;  sleep 0.1
+start vendor.tftp_server;  sleep 0.1
+start vendor.per_mgr;      sleep 0.15
+start vendor.per_proxy;    sleep 0.1
+start vendor.cnss-daemon;  sleep 0.1
+
+# --- driver ---------------------------------------------------------------
+# If the WLAN driver is a module (not built into the recovery kernel) and the
+# /dev/wlan node is missing, try to load it from the ROM's vendor partition.
+# Best effort: fails harmlessly if the module doesn't match the running kernel.
+if [ ! -c /dev/wlan ] && [ ! -d /sys/class/net/wlan0 ]; then
+    for d in /vendor/lib/modules /vendor_dlkm/lib/modules /lib/modules; do
+        [ -d "$d" ] || continue
+        ko=$(find "$d" \( -name qca_cld3_wlan.ko -o -name wlan.ko \) 2>/dev/null | head -n 1)
+        if [ -n "$ko" ]; then
+            log "insmod $ko"
+            insmod "$ko" 2>/dev/null || /sbin/busybox insmod "$ko" 2>/dev/null
+            break
+        fi
+    done
+    for j in $(seq 1 20); do
+        [ -c /dev/wlan ] && break
+        sleep 0.2
+    done
+fi
+
+# trigger wifi power on sequence if interface is missing but device node exists
+if [ ! -d /sys/class/net/wlan0 ] && [ -c /dev/wlan ]; then
+    for t in 1 2 3; do
+        ( echo ON > /dev/wlan ) 2>/dev/null &
+        for j in $(seq 1 10); do
+            [ -d /sys/class/net/wlan0 ] && break
+            sleep 0.2
+        done
+        [ -d /sys/class/net/wlan0 ] && break
+        sleep 0.5
+    done
+fi
+
+# wait for wlan0 interface to appear, then bring it up
+for i in $(seq 1 20); do
+    if [ -d /sys/class/net/wlan0 ]; then
+        /sbin/busybox ip link set wlan0 up 2>/dev/null
+        exit 0
+    fi
+    sleep 0.25
+done
+
+log "wlan0 never appeared"
+exit 1

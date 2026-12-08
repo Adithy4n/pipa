@@ -215,3 +215,6 @@ ifeq ($(AERA_VENDOR_BOOT_RECOVERY),1)
   AERA_NO_REFLASH_CURRENT_ORANGEFOX := 1
 endif
 #
+
+# WLAN in recovery (init.recovery.wifi.rc + qcom_wifi_init); inert unless the build system reads it
+AERA_ENABLE_WLAN := 1
