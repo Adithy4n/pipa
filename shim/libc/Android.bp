@@ -1,0 +1,5 @@
+// libc++ shim: adds std::__hash_memory for newer vendor blobs
+cc_library_shared {
+    name: "libc_h",
+    srcs: ["hash.cpp"],
+}

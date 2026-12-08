@@ -142,3 +142,15 @@ PRODUCT_PACKAGES += \
     android.hardware.health-service.qti \
     android.hardware.health-service.qti_recovery
 #
+
+# GPU (Adreno 650) dependencies for the blobs in recovery/root/vendor
+TARGET_RECOVERY_DEVICE_MODULES += libsync libhardware libvndksupport
+RECOVERY_LIBRARY_SOURCE_FILES += \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libsync.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libhardware.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libvndksupport.so
+
+TARGET_RECOVERY_DEVICE_MODULES += libc_h libbinder
+RECOVERY_LIBRARY_SOURCE_FILES += \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libc_h.so \
+    $(TARGET_OUT_SHARED_LIBRARIES)/libbinder.so
