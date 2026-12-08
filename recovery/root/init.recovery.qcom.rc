@@ -28,6 +28,7 @@
 #
 
 import /init.recovery.qcom_decrypt.rc
+import /init.recovery.wifi.rc
 import /vendor/etc/init/aera-gralloc.rc
 
 on fs
