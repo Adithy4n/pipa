@@ -63,12 +63,12 @@ VENDOR_CMDLINE += msm_rtb.filter=0x237 service_locator.enable=1 androidboot.usbc
 VENDOR_CMDLINE += androidboot.init_fatal_reboot_target=recovery
 
 # header & cmdline
-ifeq ($(AERA_VENDOR_BOOT_RECOVERY),1)
-  BOARD_BOOT_HEADER_VERSION := 4
-  BOARD_MKBOOTIMG_ARGS += --vendor_cmdline "$(VENDOR_CMDLINE)"
-else
+#ifeq ($(AERA_VENDOR_BOOT_RECOVERY),1)
+#  BOARD_BOOT_HEADER_VERSION := 4
+#  BOARD_MKBOOTIMG_ARGS += --vendor_cmdline "$(VENDOR_CMDLINE)"
+#else
   BOARD_KERNEL_CMDLINE := $(VENDOR_CMDLINE)
-endif
+#endif
 
 # other mbootimg arguments
 BOARD_MKBOOTIMG_ARGS += --base $(BOARD_KERNEL_BASE)
@@ -204,6 +204,7 @@ ifeq ($(AERA_VENDOR_BOOT_RECOVERY),1)
   BOARD_INCLUDE_DTB_IN_BOOTIMG := true
   BOARD_PREBUILT_DTBOIMAGE := $(KERNEL_PATH)/dtbo.img
   BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_PATH)/dtbs
+  BOARD_RECOVERY_IMAGE_PREPARE += mkdir -p $(TARGET_RECOVERY_ROOT_OUT)/first_stage_ramdisk; cp -af $(TARGET_VENDOR_RAMDISK_OUT)/first_stage_ramdisk/. $(TARGET_RECOVERY_ROOT_OUT)/first_stage_ramdisk/
 
   # header
   ifeq ($(BOARD_BOOT_HEADER_VERSION),4)
