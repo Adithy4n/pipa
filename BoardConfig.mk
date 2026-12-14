@@ -217,5 +217,8 @@ ifeq ($(AERA_VENDOR_BOOT_RECOVERY),1)
 endif
 #
 
+# load modules (Needed for 6.12 kernel roms)
+AERA_LOAD_VENDOR_MODULES := "smcinvoke_dlkm.ko qseecom_dlkm.ko qsee_ipc_irq_bridge.ko qcedev-mod_dlkm.ko qce50_dlkm.ko qcrypto-msm_dlkm.ko qcom_pil_info.ko qcom_q6v5.ko qcom_sysmon.ko qcom_q6v5_pas.ko sysmon_subsystem_stats.ko adsp_loader_dlkm.ko governor_msm_adreno_tz.ko msm_kgsl.ko"
+
 # WLAN in recovery (init.recovery.wifi.rc + qcom_wifi_init); inert unless the build system reads it
 AERA_ENABLE_WLAN := 1
